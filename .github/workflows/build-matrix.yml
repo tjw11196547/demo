@@ -24,7 +24,7 @@ jobs:
           - os: macos-15-intel
             label: macos-x86_64
           # Apple Silicon M 系列 Mac。
-          - os: macos-14
+          - os: macos-15
             label: macos-arm64
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.label }}
