@@ -1,0 +1,50 @@
+# 一次触发三个交付产物：Windows + Intel Mac + Apple Silicon Mac。
+# PyInstaller 不是交叉编译器，每个 job 跑在对应 OS 上；Windows 与 macOS 不能互相生成。
+name: Build Desktop Bundles
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Windows 构建配置保持不变。
+          - os: windows-2022
+            label: windows-x86_64
+          # Intel 芯片 Mac。
+          - os: macos-15-intel
+            label: macos-x86_64
+          # Apple Silicon M 系列 Mac。
+          - os: macos-14
+            label: macos-arm64
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.label }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Build bundle
+        shell: bash
+        run: python build.py --bootstrap
+
+      - name: Smoke check (macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          find dist -name BUILD_INFO.txt -print -exec cat {} \;
+          test -n "$(find dist -type f -name 'AIGCCertStudio*' -print -quit)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-${{ matrix.label }}
+          path: dist/**
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,14 @@
+.build-venv/
+.venv/
+venv/
+build/
+build-spec/
+dist/
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+token.json
+settings.json
+work_cache.json
+records/
