@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""AIGC 文档过程存证工作台。
+"""星火社区过程存证工作台。
 
 单文件桌面应用：登记建档 -> 自动存证初始化状态 -> 监听任意格式文件的保存动作
 -> 追加留痕记录 -> 定稿出证。界面图形全部由 QPainter 运行时绘制，
@@ -59,9 +59,9 @@ except Exception:
     pass
 
 APP_ID = "AIGCCertStudio"
-APP_NAME = "AIGC 文档过程存证工作台"
+APP_NAME = "星火社区过程存证工作台"
 APP_VERSION = "1.4.0"
-BASE_URL = "https://192.168.0.217"
+BASE_URL = "https://14.103.90.194"
 DEBOUNCE_SEC = 1.0          # 同一轮保存的多次文件系统事件合并
 SETTLE_SEC = 0.45           # 等 Office 写完临时文件
 MAX_LOG_BLOCKS = 400
@@ -2064,7 +2064,7 @@ class LoginDialog(QDialog):
     def __init__(self, parent=None, reauth=False):
         super().__init__(parent)
         self._workers = set()
-        self.setWindowTitle("重新登录" if reauth else "登录 · AIGC 存证")
+        self.setWindowTitle("重新登录" if reauth else "登录 · 星火社区存证")
         self.setFixedSize(400, 400)
         self.setModal(True)
 

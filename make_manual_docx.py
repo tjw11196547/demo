@@ -396,7 +396,7 @@ def build_title_page(doc, chapters):
     p = doc.add_paragraph(style="CN_Title")
     para_format(p, indent=0, align=WD_ALIGN_PARAGRAPH.CENTER,
                 line=Pt(40), after=10)
-    set_font(p.add_run("AIGC 文档过程存证工作台"), east=F_TITLE,
+    set_font(p.add_run("星火社区过程存证工作台"), east=F_TITLE,
              size=SIZE_2)
 
     p = doc.add_paragraph()
@@ -449,9 +449,9 @@ def main():
     doc.add_page_break()
     stats = build_body(doc, lines)
 
-    doc.core_properties.title = "AIGC 文档过程存证工作台 使用手册"
+    doc.core_properties.title = "星火社区过程存证工作台 使用手册"
     doc.core_properties.subject = "v1.4.0 · GB/T 9704-2012 版式要素"
-    doc.core_properties.author = "AIGC 文档过程存证工作台项目组"
+    doc.core_properties.author = "星火社区过程存证工作台项目组"
     doc.core_properties.keywords = "使用手册;存证;GB/T 9704-2012"
 
     doc.save(str(DST))

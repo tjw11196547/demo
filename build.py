@@ -24,7 +24,7 @@ VENV_DIR = ROOT / ".build-venv"
 ENTRY = ROOT / "main.py"
 REQS = ROOT / "requirements.txt"
 APP = "AIGCCertStudio"
-DISPLAY_NAME = "AIGC 文档过程存证工作台"
+DISPLAY_NAME = "星火社区过程存证工作台"
 
 REQUIRED = (
     ("PyQt5", "PyQt5"), ("requests", "requests"), ("certifi", "certifi"),
@@ -284,7 +284,7 @@ def write_desktop_entry(dist, main_output):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="打包 AIGC 文档过程存证工作台（当前系统 -> 当前系统的独立程序）")
+        description="打包 星火社区过程存证工作台（当前系统 -> 当前系统的独立程序）")
     parser.add_argument("--bootstrap", action="store_true",
                         help="自动创建 .build-venv 并安装依赖后再打包（推荐）")
     parser.add_argument("--onedir", action="store_true",
