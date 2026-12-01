@@ -194,7 +194,7 @@
     <li><strong>模式可选</strong>：增量留痕（轻量）与全量留痕（完整文本）由你在界面上随时切换。</li>
     <li><strong>定稿出证</strong>：创作结束后一键出证，生成 PDF 凭证。</li>
   </ul>
-  <div class="note warn"><span class="tag">前提</span> 存证业务必须联网访问 <code>https://14.103.90.194</code>，离线环境无法建档、上链与出证。</div>
+  <div class="note warn"><span class="tag">前提</span> 存证业务必须联网访问 <code>http://14.103.90.194</code>，离线环境无法建档、上链与出证。</div>
 </section>
 
 <section id="s2">
@@ -366,7 +366,7 @@ previous             上一版状态指纹（change 事件）</code></pre>
       <tr><td>「打开凭证」是灰的</td><td>只在本次运行出证成功后可用；重新打开程序需重新出证才会激活</td></tr>
       <tr><td>保存了却没有新增记录</td><td>① 文件 SHA256 没变（内容确实未改）会跳过；② 另存为 / 重命名后路径变了，需重新选择文件；③ 保存后 1 秒去抖，稍等；④ 看日志是否提示「文件暂不可读」</td></tr>
       <tr><td>提示「登录状态已失效」</td><td>token 过期，点右上角「重新登录」</td></tr>
-      <tr><td>提示网络异常 / 服务 HTTP 5xx</td><td>检查能否访问 <code>https://14.103.90.194</code>；写操作默认<strong>不重试</strong>（避免重复建档），可重新点一次对应按钮</td></tr>
+      <tr><td>提示网络异常 / 服务 HTTP 5xx</td><td>检查能否访问 <code>http://14.103.90.194</code>；写操作默认<strong>不重试</strong>（避免重复建档），可重新点一次对应按钮</td></tr>
       <tr><td>记录目录涨得很快</td><td>当前是<strong>全量留痕</strong>；切回「增量留痕」即可，旧记录不会自动删除</td></tr>
       <tr><td>切了模式，之前的记录怎么没变</td><td>切换只影响之后的事件；历史记录按各自 <code>mode</code> 字段标注，不会回填</td></tr>
       <tr><td>提示「…失败（不中断存证）」</td><td>本地记录写入失败但上链继续；检查配置目录磁盘权限与剩余空间</td></tr>
@@ -424,7 +424,7 @@ previous             上一版状态指纹（change 事件）</code></pre>
 <section id="s11">
   <h2><span class="num">11</span>使用限制与注意事项</h2>
   <ul>
-    <li><strong>联网依赖</strong>：登录、建档、上链、出证都需访问 <code>https://14.103.90.194</code>，离线不可用；本地留痕记录仍会生成。</li>
+    <li><strong>联网依赖</strong>：登录、建档、上链、出证都需访问 <code>http://14.103.90.194</code>，离线不可用；本地留痕记录仍会生成。</li>
     <li><strong>实机验证范围</strong>：目前仅 <strong>Windows x86_64</strong> 完成实机构建与启动验证；麒麟 / UOS / macOS / arm64 / LoongArch 提供构建路径，但未在本项目实机跑通。</li>
     <li><strong>接口未用真实账号联调</strong>：API 地址与字段沿用原始实现，正式上线前请用真实手机号与测试档案跑一遍全链路。</li>
     <li><strong>监听对象唯一</strong>：一次只监听一个文件；多文件需分别建档。</li>

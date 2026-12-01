@@ -61,7 +61,7 @@ except Exception:
 APP_ID = "AIGCCertStudio"
 APP_NAME = "星火社区过程存证工作台"
 APP_VERSION = "1.4.0"
-BASE_URL = "https://14.103.90.194"
+BASE_URL = "http://14.103.90.194"
 DEBOUNCE_SEC = 1.0          # 同一轮保存的多次文件系统事件合并
 SETTLE_SEC = 0.45           # 等 Office 写完临时文件
 MAX_LOG_BLOCKS = 400
