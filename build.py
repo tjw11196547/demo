@@ -13,6 +13,7 @@
 import argparse
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -43,6 +44,17 @@ EXCLUDES = (
     "PySide2", "PySide6", "pytest", "IPython", "notebook", "sphinx",
 )
 METADATA = ("python-docx", "python-pptx", "openpyxl", "watchdog", "requests")
+
+
+def current_base_url():
+    try:
+        text = ENTRY.read_text(encoding="utf-8")
+        match = re.search(r'^BASE_URL\s*=\s*["\']([^"\']+)["\']', text, re.MULTILINE)
+        if match:
+            return match.group(1)
+    except OSError:
+        pass
+    return "（请在 main.py 中查看 BASE_URL）"
 
 
 def _checked(command, allow_failure=False):
@@ -238,7 +250,7 @@ def write_build_info(dist, kind, arch, mode, main_output):
         "",
         "说明:",
         "1. 产物不依赖本机 Python / PyQt5 / Office，开箱即可运行。",
-        "2. 存证业务需要联网访问 https://aigc.ciceseal.com，离线不可用。",
+        "2. 存证业务需要联网访问 %s，离线不可用。" % current_base_url(),
         "3. Linux 的 glibc 只向后兼容。要在麒麟 V10 / 统信 UOS 老版本上运行，",
         "   必须在那台机器（或 glibc 不高于它的容器）里执行同一条打包命令。",
         "4. 配置文件写入用户配置目录，不写入程序目录。",
