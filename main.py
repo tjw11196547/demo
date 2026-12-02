@@ -199,6 +199,7 @@ def app_config_dir():
 
 CONFIG_DIR = app_config_dir()
 TOKEN_FILE = CONFIG_DIR / "token.json"
+USER_FILE = CONFIG_DIR / "user.json"
 WORK_CACHE_FILE = CONFIG_DIR / "work_cache.json"
 TEXT_CACHE_FILE = CONFIG_DIR / "text_cache.json"
 SETTINGS_FILE = CONFIG_DIR / "settings.json"   # 用户选择的留痕模式
@@ -227,6 +228,25 @@ def write_json(path, data):
     with open(str(tmp), "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, indent=2)
     os.replace(str(tmp), str(path))
+
+
+def mask_phone(phone):
+    """13282892691 -> 132****2691；非法手机号返回空串。"""
+    value = str(phone or "").strip()
+    if not re.fullmatch(r"1[3-9]\d{9}", value):
+        return ""
+    return value[:3] + "****" + value[-4:]
+
+
+def current_operator():
+    """读取当前登录用户的脱敏手机号，供过程事件使用。"""
+    return str(read_json(USER_FILE).get("phone") or "")
+
+
+def event_captured_at():
+    """生成带 +08:00 时区的采集时间，精确到秒。"""
+    tz_cn = datetime.timezone(datetime.timedelta(hours=8))
+    return datetime.datetime.now(tz_cn).isoformat(timespec="seconds")
 
 
 # ---------------------------------------------------------------- 留痕模式配置
@@ -418,6 +438,12 @@ class CertAPI:
                 msg = "登录失败（HTTP %s）：%s" % (resp.status_code, str(data)[:200])
             raise ApiError(str(msg))
         self.save_token(token)
+        masked = mask_phone(phone)
+        if masked:
+            try:
+                write_json(USER_FILE, {"phone": masked})
+            except OSError:
+                pass
         return str(data.get("notice") or "登录成功")
 
     def create_work(self, title, file_ext):
@@ -2686,6 +2712,16 @@ class MainWindow(QMainWindow):
 
     # -- 过程事件逐条提交 ---------------------------------------------------
     def _enqueue_event(self, event):
+        captured = event_captured_at()
+        operator = current_operator()
+        event["capturedAt"] = captured
+        event["operator"] = operator
+        payload = event.get("payload")
+        if not isinstance(payload, dict):
+            payload = {}
+            event["payload"] = payload
+        payload["capturedAt"] = captured
+        payload["operator"] = operator
         self._push_queue.append(event)
         self._flush_events()
 

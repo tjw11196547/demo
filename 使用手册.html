@@ -328,6 +328,7 @@
     <tbody>
       <tr><td><code>settings.json</code></td><td>你选择的留痕模式（<code>record_mode</code>）</td></tr>
       <tr><td><code>token.json</code></td><td>登录 token（权限 0600），删除后下次启动要求重新登录</td></tr>
+      <tr><td><code>user.json</code></td><td>当前登录手机号的脱敏形式，如 <code>132****2691</code>；重新登录成功会覆盖</td></tr>
       <tr><td><code>work_cache.json</code></td><td>兼容旧版保留；当前版本不读取、不写入，不再用于识别历史档案</td></tr>
       <tr><td><code>text_cache.json</code></td><td><strong>覆盖式</strong>比对基线（上一版文本 + 对象指纹），一份，不参与存证</td></tr>
       <tr><td><code>records/events.jsonl</code></td><td>机器可读留痕记录，每行一条 JSON</td></tr>
