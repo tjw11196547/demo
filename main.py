@@ -2729,6 +2729,16 @@ class MainWindow(QMainWindow):
         self._pushing = False
         self.log("过程事件提交失败，%d 条保留待重试：%s"
                  % (len(self._push_queue), message), "warn")
+        if "作品不存在" in message or "无权操作" in message or "HTTP 404" in message:
+            self._forget_work_cache()
+            dropped = len(self._push_queue)
+            self._push_queue = []
+            self.log("后端档案已不存在，已清除本地档案缓存；%d 条未提交事件仍保留在本地留痕记录中。"
+                     % dropped, "warn")
+            QMessageBox.warning(
+                self, "档案已失效",
+                "后端档案已不存在或无权访问，本地缓存已清除。\n"
+                "请重新点击「开始实时监听」创建新档案后继续存证。")
         if need_login:
             api.clear_token()
             self.header.set_auth(False)
@@ -2782,6 +2792,20 @@ class MainWindow(QMainWindow):
             write_json(WORK_CACHE_FILE, cache)
         except OSError as exc:
             self.log("档案缓存写入失败（不影响本次运行）：%s" % exc, "warn")
+
+    def _forget_work_cache(self):
+        """清除当前文件对应的失效作品编号缓存。"""
+        if not self.current_file:
+            return
+        key = os.path.abspath(self.current_file)
+        cache = read_json(WORK_CACHE_FILE)
+        if key in cache:
+            cache.pop(key, None)
+            try:
+                write_json(WORK_CACHE_FILE, cache)
+            except OSError as exc:
+                self.log("失效档案缓存清除失败：%s" % exc, "warn")
+        self.current_work_id = None
 
     def _open_cert_dir(self):
         if not self._last_cert:
