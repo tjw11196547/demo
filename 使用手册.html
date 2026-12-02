@@ -274,9 +274,9 @@
     <li><span class="st">登录</span>启动后按 2.2 完成短信验证码登录。已有 <code>token.json</code> 则自动跳过。</li>
     <li><span class="st">选择留痕模式</span>在下拉框里选「增量留痕」或「全量留痕」，日志会打印当前模式与说明。建议此时就定好口径。</li>
     <li><span class="st">选择文件</span>点「浏览文件」，或直接把文件拖进窗口。文件对话框默认过滤器是 <strong>「所有文件 (*)」</strong>，另提供 Office 文档 / 文本脚本代码 / 图片 3D / 音视频 / PDF 压缩包五组快捷过滤；<strong>没有扩展名白名单</strong>。选中后步骤条推进到 ①「选择文件」，日志显示文件类别。</li>
-    <li><span class="st">开始实时监听（首次即建档 + 初始化存证）</span>点「开始实时监听」，程序查 <code>work_cache.json</code>：无档案则向平台申请建档，日志「建档成功，作品编号：…」；随即采集初始快照、写入比对基线、落一条 <code>init</code> 本地记录、<strong>push 一条「登记初始化」存证事件</strong>；最后启动监听，步骤条推进到 ②「实时留痕」，按钮变成「停止监听」。初始化事件按当前模式决定详略。</li>
+    <li><span class="st">开始实时监听（每次强制新建作品 + 初始化存证）</span>点「开始实时监听」，程序不再读取 <code>work_cache.json</code>，每次都向平台申请新作品建档，日志「新建档案成功，作品编号：…」；随即采集初始快照、写入比对基线、落一条 <code>init</code> 本地记录、<strong>push 一条「登记初始化」存证事件</strong>；最后启动监听，步骤条推进到 ②「实时留痕」，按钮变成「停止监听」。初始化事件按当前模式决定详略。</li>
     <li><span class="st">正常编辑与保存</span>回到 Word / WPS / 编辑器里照常按 Ctrl+S，无需在工具里点任何按钮。文件 SHA256 未变化会跳过；有变化则算差异、写记录、异步上链，日志打印变更明细与记录 ID。日志只显示前 8 处摘要，完整内容在 <code>records/</code> 目录。</li>
-    <li><span class="st">停止 / 继续（历史档案）</span>点「停止监听」保留历史档案；再次开始时若已有档案 ID，日志「发现历史档案，作品 ID：…」，程序按当前状态<strong>重建比对基线</strong>，本地写一条 <code>resume</code> 记录，不重复上链、不重新建档。</li>
+    <li><span class="st">停止 / 再次监听（强制新建档案）</span>点「停止监听」后当前作品编号从内存清除；再次点「开始实时监听」时，程序会重新申请<strong>新作品编号</strong>，重新采集当前文件状态并提交新的初始化存证事件，不复用旧档案。</li>
     <li><span class="st">完成创作并出证</span>点「完成创作并出证」：停止监听 → 登记定稿节点 → 创建取证单 → 下载 PDF。凭证保存在<strong>原文件同目录</strong>，文件名 <code>&lt;原文件名&gt;.pdf</code>（如 <code>报告.docx.pdf</code>）。成功后弹窗提示，步骤条推进到 ③「定稿出证」。</li>
     <li><span class="st">查看结果</span>「打开凭证」打开凭证所在文件夹（出证成功后才可用）；「留痕记录」打开 <code>records/</code> 目录并在日志里提示当前模式下两个记录文件的用途。</li>
   </ol>
@@ -328,7 +328,7 @@
     <tbody>
       <tr><td><code>settings.json</code></td><td>你选择的留痕模式（<code>record_mode</code>）</td></tr>
       <tr><td><code>token.json</code></td><td>登录 token（权限 0600），删除后下次启动要求重新登录</td></tr>
-      <tr><td><code>work_cache.json</code></td><td>文件路径 → 作品 ID 映射，用于识别历史档案</td></tr>
+      <tr><td><code>work_cache.json</code></td><td>兼容旧版保留；当前版本不读取、不写入，不再用于识别历史档案</td></tr>
       <tr><td><code>text_cache.json</code></td><td><strong>覆盖式</strong>比对基线（上一版文本 + 对象指纹），一份，不参与存证</td></tr>
       <tr><td><code>records/events.jsonl</code></td><td>机器可读留痕记录，每行一条 JSON</td></tr>
       <tr><td><code>records/events.log</code></td><td>人类可读留痕记录</td></tr>
@@ -443,7 +443,7 @@ previous             上一版状态指纹（change 事件）</code></pre>
     <tbody>
       <tr><td>建档</td><td>向平台申请一个作品 ID，之后所有事件挂在该 ID 下</td></tr>
       <tr><td>初始化存证（<code>init</code>）</td><td>建档成功瞬间自动 push 的一条状态存证，也是差异计算的起点</td></tr>
-      <tr><td>重建基线（<code>resume</code>）</td><td>继续监听历史档案时只重建本地基线，不重复建档、不重复上链</td></tr>
+      <tr><td>重建基线（<code>resume</code>）</td><td>兼容旧版记录类型；当前版本每次开始监听都会新建档案并重新采集初始状态</td></tr>
       <tr><td>状态指纹</td><td>文件 SHA256、文本 SHA256、行数、对象清单 SHA256 等，用于证明某一时刻的状态</td></tr>
       <tr><td>结构化变更</td><td><code>{type, old_range, new_range, old[], new[]}</code>，即改了哪几行、改前改后分别是什么</td></tr>
       <tr><td>part</td><td>OOXML / ZIP 包内的一个条目（如 <code>word/media/image1.png</code>）</td></tr>

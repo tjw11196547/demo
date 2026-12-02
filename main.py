@@ -2396,8 +2396,7 @@ class MainWindow(QMainWindow):
             self.log("切换文件，丢弃上一个文件尚未提交的 %d 条事件。"
                      % len(self._push_queue), "warn")
             self._push_queue = []
-        cached = read_json(WORK_CACHE_FILE).get(os.path.abspath(str(target)))
-        self.current_work_id = str(cached) if cached else None
+        self.current_work_id = None
         self.file_card.set_file(str(target))
         self.steps.set_stage(1)
         self._refresh_buttons()
@@ -2451,40 +2450,30 @@ class MainWindow(QMainWindow):
     def toggle_monitor(self):
         if self.monitor_thread and self.monitor_thread.isRunning():
             self._stop_monitor()
-            self.log("监听已停止，档案保留在本地；定稿时提交后端。", "info")
+            self.log("监听已停止；再次开始监听将新建作品档案。", "info")
             return
         if not self.current_file or not api.token:
             return
 
-        key = os.path.abspath(self.current_file)
-        cache = read_json(WORK_CACHE_FILE)
-        if cache.get(key):
-            self.current_work_id = str(cache[key])
-            self.log("发现历史档案，作品编号：%s；将重建比对基线继续监听。"
-                     % self.current_work_id, "info")
-            self._restore_baseline()
-            self._begin_monitor()
-            return
-
+        self.current_work_id = None
         if self._creating:
             return
         self._creating = True
         self._refresh_buttons()
-        self.log("正在向平台申请建档…", "info")
+        self.log("正在向平台申请新作品档案…", "info")
         path = self.current_file
         spawn(self, lambda: api.create_work(Path(path).stem, Path(path).suffix),
               lambda work_id: self._created(path, work_id), self._api_fail)
 
     def _created(self, path, work_id):
-        """建档成功：记录作品编号，采集初始状态并开始监听。"""
+        """建档成功：记录本次作品编号，采集初始状态并开始监听。"""
         self._creating = False
         if os.path.abspath(path) != os.path.abspath(self.current_file or ""):
             self.log("建档期间已切换文件，忽略该作品的建档结果。", "warn")
             self._refresh_buttons()
             return
         self.current_work_id = str(work_id)
-        self._remember_work(self.current_work_id)
-        self.log("建档成功，作品编号：%s" % self.current_work_id, "ok")
+        self.log("新建档案成功，作品编号：%s" % self.current_work_id, "ok")
         self._capture_initial()
 
     # -- 首次登记：采集初始化状态、写本地记录、提交初始化事件 ---------------
@@ -2776,7 +2765,6 @@ class MainWindow(QMainWindow):
         self.steps.set_stage(3)
         if work_id:
             self.current_work_id = work_id
-            self._remember_work(work_id)
         self.log("存证完成，作品编号 %s，凭证已生成：%s"
                  % (self.current_work_id or "-", cert_path), "ok")
         self._refresh_buttons()
