@@ -2276,10 +2276,10 @@ class MainWindow(QMainWindow):
         mode_row.addWidget(self.mode_hint, 1)
         layout.addWidget(mode_bar)
 
-        # 产物预览：勾选后凭证 PDF 会嵌入最终产物的预览页
+        # 产物预览：勾选后凭证 PDF 会嵌入最终产物的预览页；默认不勾选
         self.cb_preview = QCheckBox("凭证中包含产物预览页")
-        self.cb_preview.setChecked(True)
-        self.cb_preview.setStyleSheet("font-size: 12px; color: %s;" % C.MUTED)
+        self.cb_preview.setChecked(False)
+        self.cb_preview.setStyleSheet("font-size: 14px; color: %s;" % C.MUTED)
         layout.addWidget(self.cb_preview)
 
         actions = QHBoxLayout()

@@ -413,7 +413,7 @@ def build_title_page(doc, chapters):
         para_format(p, indent=0, line=LINE_28)
 
     for line in ("文档日期：2026年11月11日",
-                 "对应产物：AIGCCertStudio.exe（windows-x86_64-v140）",
+                 "对应产物：星火社区过程存证系统.exe（windows-x86_64-v140）",
                  "编制依据：GB/T 9704—2012《党政机关公文格式》版式要素",
                  "内容来源：使用手册.md（v1.4.0 源码同步）"):
         p = doc.add_paragraph()

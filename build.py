@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent
 VENV_DIR = ROOT / ".build-venv"
 ENTRY = ROOT / "main.py"
 REQS = ROOT / "requirements.txt"
-APP = "AIGCCertStudio"
+APP = "星火社区过程存证系统"
 DISPLAY_NAME = "星火社区过程存证工作台"
 
 REQUIRED = (

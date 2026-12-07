@@ -44,7 +44,7 @@ jobs:
         shell: bash
         run: |
           find dist -name BUILD_INFO.txt -print -exec cat {} \;
-          test -n "$(find dist -type f -name 'AIGCCertStudio*' -print -quit)"
+          test -n "$(find dist -type f -name '星火社区过程存证系统*' -print -quit)"
 
       - uses: actions/upload-artifact@v4
         with:

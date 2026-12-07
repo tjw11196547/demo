@@ -159,7 +159,7 @@
   <div class="meta">
     <span>适用版本 v1.4.0</span>
     <span>文档日期 2026-11-11</span>
-    <span>产物 windows-x86_64-v140 / AIGCCertStudio.exe</span>
+    <span>产物 windows-x86_64-v140 / 星火社区过程存证系统.exe</span>
     <span>自检 104 passed, 0 failed</span>
   </div>
 </header>
@@ -203,9 +203,9 @@
   <table>
     <thead><tr><th>平台</th><th>产物</th><th>启动方式</th></tr></thead>
     <tbody>
-      <tr><td>Windows x86_64</td><td><code>AIGCCertStudio.exe</code></td><td>双击运行，<strong>无需</strong>安装 Python / PyQt5 / Office</td></tr>
+      <tr><td>Windows x86_64</td><td><code>星火社区过程存证系统.exe</code></td><td>双击运行，<strong>无需</strong>安装 Python / PyQt5 / Office</td></tr>
       <tr><td>麒麟 V10 / 统信 UOS</td><td>ELF + <code>.desktop</code></td><td>赋予可执行权限后运行，或由桌面入口启动</td></tr>
-      <tr><td>macOS</td><td><code>AIGCCertStudio.app</code></td><td>双击；若被 Gatekeeper 拦截，右键「打开」或执行 <code>xattr -dr com.apple.quarantine &lt;App.app&gt;</code></td></tr>
+      <tr><td>macOS</td><td><code>星火社区过程存证系统.app</code></td><td>双击；若被 Gatekeeper 拦截，右键「打开」或执行 <code>xattr -dr com.apple.quarantine &lt;App.app&gt;</code></td></tr>
     </tbody>
   </table>
   <p>打包产物不依赖本机 Python、PyQt5 或 Office。Windows 使用 <code>--onefile</code> 单文件模式，<strong>首次启动需要几秒解压</strong>，属正常现象。</p>
@@ -277,7 +277,7 @@
     <li><span class="st">开始实时监听（每次强制新建作品 + 初始化存证）</span>点「开始实时监听」，程序不再读取 <code>work_cache.json</code>，每次都向平台申请新作品建档，日志「新建档案成功，作品编号：…」；随即采集初始快照、写入比对基线、落一条 <code>init</code> 本地记录、<strong>push 一条「登记初始化」存证事件</strong>；最后启动监听，步骤条推进到 ②「实时留痕」，按钮变成「停止监听」。初始化事件按当前模式决定详略。</li>
     <li><span class="st">正常编辑与保存</span>回到 Word / WPS / 编辑器里照常按 Ctrl+S，无需在工具里点任何按钮。文件 SHA256 未变化会跳过；有变化则算差异、写记录、异步上链，日志打印变更明细与记录 ID。日志只显示前 8 处摘要，完整内容在 <code>records/</code> 目录。</li>
     <li><span class="st">停止 / 再次监听（强制新建档案）</span>点「停止监听」后当前作品编号从内存清除；再次点「开始实时监听」时，程序会重新申请<strong>新作品编号</strong>，重新采集当前文件状态并提交新的初始化存证事件，不复用旧档案。</li>
-    <li><span class="st">完成创作并出证</span>点「完成创作并出证」：停止监听 → 登记定稿节点 → 创建取证单 → 下载 PDF。凭证保存在<strong>原文件同目录</strong>，文件名 <code>&lt;原文件名&gt;.pdf</code>（如 <code>报告.docx.pdf</code>）。成功后弹窗提示，步骤条推进到 ③「定稿出证」。</li>
+    <li><span class="st">完成创作并出证</span>点「完成创作并出证」：停止监听 → 登记定稿节点 → 创建取证单 → 下载 PDF。凭证保存在<strong>原文件同目录</strong>，文件名 <code>&lt;原文件名&gt;.pdf</code>（如 <code>报告.docx.pdf</code>）。成功后弹窗提示，步骤条推进到 ③「定稿出证」。如需在凭证 PDF 中嵌入最终产物的预览页，请先勾选界面上的「凭证中包含产物预览页」；该项<strong>默认不勾选</strong>。</li>
     <li><span class="st">查看结果</span>「打开凭证」打开凭证所在文件夹（出证成功后才可用）；「留痕记录」打开 <code>records/</code> 目录并在日志里提示当前模式下两个记录文件的用途。</li>
   </ol>
   <div class="note warn"><span class="tag">监听范围</span> 只监听选中的<strong>那一个绝对路径</strong>，不递归子目录。「另存为」换了名字或目录、或重命名文件，需要<strong>重新选择一次文件</strong>才会继续留痕。保存后有约 1 秒去抖 + 0.45 秒等待写完，避免 Office 临时文件造成重复事件。</div>
