@@ -501,24 +501,21 @@ class CertAPI:
         return True
 
     def file_history(self, file_path):
-        """上传文件，按文件 SHA256 / 文件名查询平台留痕历史。"""
+        """按文件 SHA256 / 文件名查询平台留痕历史（不上传文件内容）。"""
         try:
-            file_obj = open(file_path, "rb")
+            file_hash = get_file_hash(file_path)
         except OSError as exc:
-            raise ApiError("读取上传文件失败：%s" % exc)
+            raise ApiError("读取文件失败：%s" % exc)
         try:
             headers = {"accept": "application/json", "accept-encoding": "identity"}
             if self.token:
                 headers["authorization"] = "Bearer " + str(self.token)
             resp = requests.request(
-                "POST", BASE_URL + "/api/works/file/history",
-                files={"file": (Path(file_path).name, file_obj,
-                                "application/octet-stream")},
+                "POST", BASE_URL + "/api/works/fileHash/history",
+                data={"filehash": file_hash, "fileName": Path(file_path).name},
                 headers=headers, timeout=(5, 120))
         except requests.exceptions.RequestException as exc:
             raise ApiError("网络异常 %s：%s" % (type(exc).__name__, str(exc)[:160]))
-        finally:
-            file_obj.close()
 
         if resp.status_code in (401, 403):
             raise ApiError("登录状态已失效，请重新登录", resp.status_code, True)
@@ -2499,7 +2496,7 @@ class MainWindow(QMainWindow):
         self._refresh_buttons()
         self.history_panel.view.clear()
         self.history_panel.append("正在查询文件溯源历史…", "info")
-        self.log("正在上传文件并查询溯源历史：%s" % Path(file_path).name, "info")
+        self.log("正在按文件哈希查询溯源历史：%s" % Path(file_path).name, "info")
         spawn(self, lambda: api.file_history(file_path),
               self._trace_ok, self._trace_fail)
 

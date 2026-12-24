@@ -348,11 +348,12 @@ try:
 finally:
     app.requests.request = original_http_request
     app.api.token = original_history_token
-check("溯源接口按 multipart 上传并携带登录 Token",
+check("溯源接口按 filehash 查询并携带登录 Token",
       bool(history_calls)
       and history_calls[0][0] == "POST"
-      and history_calls[0][1].endswith("/api/works/file/history")
-      and history_calls[0][2]["files"]["file"][0] == script.name
+      and history_calls[0][1].endswith("/api/works/fileHash/history")
+      and history_calls[0][2]["data"]["filehash"] == app.get_file_hash(str(script))
+      and history_calls[0][2]["data"]["fileName"] == script.name
       and history_calls[0][2]["headers"]["authorization"] == "Bearer SELFTEST-TOKEN")
 check("溯源接口返回档案历史",
       history_result["matches"][0]["workId"] == "WORK-HISTORY")
