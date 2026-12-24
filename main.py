@@ -24,6 +24,7 @@ import difflib
 import hashlib
 import html
 import json
+import mimetypes
 import os
 import platform
 import re
@@ -97,9 +98,11 @@ TEXT_EXT = frozenset("""
 VISUAL_EXT = frozenset((".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff",
                         ".svg", ".webp", ".emf", ".wmf", ".ico", ".heic", ".psd",
                         ".raw", ".dds", ".glb", ".gltf", ".obj", ".stl", ".fbx"))
-AV_EXT = frozenset((".mp4", ".mkv", ".avi", ".mov", ".wmv", ".flv", ".webm",
-                    ".m4v", ".mpg", ".mpeg", ".mp3", ".wav", ".aac", ".flac",
-                    ".m4a", ".ogg", ".wma", ".mid", ".aiff"))
+VIDEO_EXT = frozenset((".mp4", ".mkv", ".avi", ".mov", ".wmv", ".flv", ".webm",
+                       ".m4v", ".mpg", ".mpeg", ".3gp", ".ts", ".mts"))
+AUDIO_EXT = frozenset((".mp3", ".wav", ".aac", ".flac", ".m4a", ".ogg", ".wma",
+                       ".mid", ".aiff", ".opus"))
+AV_EXT = VIDEO_EXT | AUDIO_EXT
 ARCHIVE_EXT = frozenset((".zip", ".rar", ".7z", ".tar", ".gz", ".bz2", ".xz",
                          ".jar", ".apk", ".whl", ".iso", ".cab"))
 LEGACY_OFFICE_EXT = frozenset((".doc", ".xls", ".ppt", ".wps", ".et", ".dps",
@@ -145,6 +148,29 @@ def file_kind(ext):
     if ext == ".pdf" or ext in ARCHIVE_EXT:
         return "PDF/压缩包"
     return "其他文件"
+
+
+def infer_work_type(file_path):
+    """扩展名 -> /api/signByEnablePreview 的 workType（image/video/audio/text/document/other）。"""
+    ext = Path(file_path).suffix.lower()
+    if ext in VISUAL_EXT:
+        return "image"
+    if ext in VIDEO_EXT:
+        return "video"
+    if ext in AUDIO_EXT:
+        return "audio"
+    if ext in TEXT_EXT:
+        return "text"
+    if (ext in OOXML_EXT or ext in LEGACY_OFFICE_EXT
+            or ext in (".pdf", ".rtf", ".odt", ".ods", ".odp", ".epub")):
+        return "document"
+    return "other"
+
+
+def infer_content_type(file_path):
+    """推测产物 MIME 类型；无法识别时按接口默认 application/octet-stream。"""
+    guessed = mimetypes.guess_type(str(file_path))[0]
+    return guessed or "application/octet-stream"
 
 
 def file_color(ext):
@@ -511,33 +537,52 @@ class CertAPI:
         return body
 
     def sign(self, file_path, aigc_tool="", work_id=None, enable_preview=True):
-        """上传最终产物并出证：后端生成存证节点、凭证 PDF 并盖章。
+        """调用 /api/signByEnablePreview 完成定稿出证：建档 → 过程事件 → 存证凭证 → 签章 → 回写。
+
+        不需要预览（enable_preview=False）：不上传文件，仅传产物 SHA-256 哈希，
+        跳过产物预览页追加；hash 写入事件 payload.fileSha256，供按哈希追溯文件历史。
+        需要预览（enable_preview=True）：与 /api/sign 参数一致，上传 file 并追加预览页。
 
         work_id: 传入已有作品编号时复用该作品（同一作品可重复出证）。
         过程事件由 push_event 逐条提交，这里不再携带 events。
         返回 (已盖章凭证的本地保存路径, 作品编号)。
         """
-        file_obj = open(file_path, "rb")
+        data = {
+            "aigcTool": aigc_tool or "",
+            "enablePreview": "true" if enable_preview else "false",
+        }
+        if work_id:
+            data["workId"] = str(work_id)
+        headers = {"accept": "application/json", "accept-encoding": "identity"}
+        if self.token:
+            headers["authorization"] = "Bearer " + str(self.token)
+        file_obj = None
         try:
-            data = {
-                "aigcTool": aigc_tool or "",
-                "enablePreview": "true" if enable_preview else "false",
-            }
-            if work_id:
-                data["workId"] = str(work_id)
-            headers = {"accept": "application/json", "accept-encoding": "identity"}
-            if self.token:
-                headers["authorization"] = "Bearer " + str(self.token)
+            if enable_preview:
+                file_obj = open(file_path, "rb")
+                files = {"file": (Path(file_path).name, file_obj,
+                                  "application/octet-stream")}
+                form_data = data
+            else:
+                data["hash"] = get_file_hash(file_path)
+                data["fileName"] = Path(file_path).name
+                data["workType"] = infer_work_type(file_path)
+                data["contentType"] = infer_content_type(file_path)
+                # 不传 file 时若只给 data，requests 会发 x-www-form-urlencoded；
+                # 接口要求 multipart/form-data，用 (None, value) 强制走 multipart 表单字段。
+                files = {k: (None, str(v)) for k, v in data.items()}
+                form_data = None
             resp = requests.request(
-                "POST", BASE_URL + "/api/sign",
-                files={"file": (Path(file_path).name, file_obj,
-                                "application/octet-stream")},
-                data=data, headers=headers,
+                "POST", BASE_URL + "/api/signByEnablePreview",
+                files=files, data=form_data, headers=headers,
                 timeout=(5, 180))
+        except OSError as exc:
+            raise ApiError("读取产物文件失败：%s" % exc)
         except requests.exceptions.RequestException as exc:
             raise ApiError("网络异常 %s：%s" % (type(exc).__name__, str(exc)[:160]))
         finally:
-            file_obj.close()
+            if file_obj is not None:
+                file_obj.close()
 
         if resp.status_code in (401, 403):
             raise ApiError("登录状态已失效，请重新登录", resp.status_code, True)
